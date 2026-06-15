@@ -34,7 +34,7 @@ export type MapStylePreset = {
     readonly id: string;
     readonly name: string;
     readonly variantType: string;
-    readonly description: string;
+    readonly description?: string;
     readonly imageURL: string;
     readonly deprecated?: boolean;
     readonly deprecationMessage?: string;
@@ -1175,9 +1175,13 @@ export type MapStyleType = BaseMapStyleType & {
 };
 
 // cast to a mutable array for the runtime logic
-export const mapStylePresetList: MapStylePreset[] = [
-  ...MAP_STYLE_CONFIG,
-] as unknown as MapStylePreset[];
+export const mapStylePresetList: MapStylePreset[] = MAP_STYLE_CONFIG.map(
+  (preset) => {
+    // We are trusting MAP_STYLE_CONFIG since it's an internal static object.
+    // The cast is to remove the deep readonly attributes from "as const".
+    return preset as unknown as MapStylePreset;
+  }
+);
 
 // predecate to map the namespaced styles to the default reference style map
 function applyVersionToDefaultReferenceStyle(

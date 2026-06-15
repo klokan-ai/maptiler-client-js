@@ -29,12 +29,27 @@ function extractLineStrings(
     }
   }
 
+  function isFeatureCollection(
+    obj: unknown
+  ): obj is FeatureCollection {
+    return (
+      typeof obj === "object" &&
+      obj !== null &&
+      "type" in obj &&
+      (obj as { type: unknown }).type === "FeatureCollection" &&
+      "features" in obj &&
+      Array.isArray((obj as { features: unknown }).features)
+    );
+  }
+
   function extractFromFeatureCollection(collection: FeatureCollection) {
     for (const feature of collection.features) {
       if (feature.type === "Feature") {
         extractFromFeature(feature);
-      } else if (feature.type === "FeatureCollection") {
-        extractFromFeatureCollection(feature as unknown as FeatureCollection); // had to add unknown
+      } else if (isFeatureCollection(feature)) {
+        // Handle malformed GeoJSON where a FeatureCollection is nested inside a FeatureCollection's features array.
+        // In the geojson spec, features array should only contain Feature objects.
+        extractFromFeatureCollection(feature);
       }
     }
   }

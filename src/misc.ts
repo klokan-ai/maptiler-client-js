@@ -29,12 +29,18 @@ function extractLineStrings(
     }
   }
 
+  function isFeatureCollection(
+    f: GeoJsonObject,
+  ): f is FeatureCollection {
+    return f.type === "FeatureCollection" && "features" in f && Array.isArray((f as FeatureCollection).features);
+  }
+
   function extractFromFeatureCollection(collection: FeatureCollection) {
     for (const feature of collection.features) {
       if (feature.type === "Feature") {
         extractFromFeature(feature);
-      } else if (feature.type === "FeatureCollection") {
-        extractFromFeatureCollection(feature as unknown as FeatureCollection); // had to add unknown
+      } else if (isFeatureCollection(feature)) {
+        extractFromFeatureCollection(feature);
       }
     }
   }

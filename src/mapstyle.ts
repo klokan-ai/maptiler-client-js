@@ -1175,9 +1175,7 @@ export type MapStyleType = BaseMapStyleType & {
 };
 
 // cast to a mutable array for the runtime logic
-export const mapStylePresetList: MapStylePreset[] = [
-  ...MAP_STYLE_CONFIG,
-] as unknown as MapStylePreset[];
+export const mapStylePresetList: MapStylePreset[] = Array.from(MAP_STYLE_CONFIG) as MapStylePreset[];
 
 // predecate to map the namespaced styles to the default reference style map
 function applyVersionToDefaultReferenceStyle(
@@ -1217,14 +1215,15 @@ Object.entries(defaultReferenceStyleMap).forEach(
 function makeReferenceStyleProxy(referenceStyle: ReferenceMapStyle) {
   return new Proxy(referenceStyle, {
     get(target, prop, receiver) {
-      if (target.hasVariant(prop as string)) {
-        return target.getVariant(prop as string);
+      const propStr = typeof prop === "string" ? prop : prop.toString();
+      if (target.hasVariant(propStr)) {
+        return target.getVariant(propStr);
       }
 
       // This variant does not exist for this style, but since it's full uppercase
       // we guess that the dev tries to access a style variant. So instead of
       // returning the default (STREETS.DEFAULT), we return the non-variant of the current style
-      if (prop.toString().toUpperCase() === (prop as string)) {
+      if (propStr.toUpperCase() === propStr) {
         return referenceStyle.getDefaultVariant();
       }
 

@@ -29,20 +29,31 @@ function extractLineStrings(
     }
   }
 
+  function isFeatureCollection(feature: unknown): feature is FeatureCollection {
+    return (
+      typeof feature === "object" &&
+      feature !== null &&
+      "type" in feature &&
+      (feature as { type: unknown }).type === "FeatureCollection" &&
+      "features" in feature &&
+      Array.isArray((feature as { features: unknown }).features)
+    );
+  }
+
   function extractFromFeatureCollection(collection: FeatureCollection) {
     for (const feature of collection.features) {
       if (feature.type === "Feature") {
         extractFromFeature(feature);
-      } else if (feature.type === "FeatureCollection") {
-        extractFromFeatureCollection(feature as unknown as FeatureCollection); // had to add unknown
+      } else if (isFeatureCollection(feature)) {
+        extractFromFeatureCollection(feature);
       }
     }
   }
 
   if (geoJson.type === "Feature") {
     extractFromFeature(geoJson as Feature);
-  } else if (geoJson.type === "FeatureCollection") {
-    extractFromFeatureCollection(geoJson as FeatureCollection);
+  } else if (isFeatureCollection(geoJson)) {
+    extractFromFeatureCollection(geoJson);
   } else {
     // It's a single geometry
     extractFromGeometry(geoJson as GeometryObject);

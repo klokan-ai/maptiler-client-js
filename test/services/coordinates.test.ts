@@ -106,7 +106,7 @@ describe("coordinates.transform()", () => {
 
     const url = new URL((callFetch as Mock).mock.calls[0][0]);
 
-    expect(url.pathname).toBe("/coordinates/transform/10,20.json");
+      expect(url.pathname).toBe("/coordinates/transform/10%2C20.json");
     expect(url.searchParams.get("key")).toBe("TEST_KEY");
   });
 
@@ -129,7 +129,7 @@ describe("coordinates.transform()", () => {
 
     const url = new URL((callFetch as Mock).mock.calls[0][0]);
 
-    expect(url.pathname).toBe("/coordinates/transform/10,20;30,40.json");
+      expect(url.pathname).toBe("/coordinates/transform/10%2C20%3B30%2C40.json");
   });
 
   it("adds optional CRS and operations", async () => {

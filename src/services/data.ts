@@ -1,4 +1,5 @@
 import { FeatureCollection } from "geojson";
+import { z } from "zod";
 import { callFetch } from "../callFetch";
 import { config } from "../config";
 import { defaults } from "../defaults";
@@ -7,6 +8,11 @@ import { ServiceError } from "./ServiceError";
 const customMessages = {
   403: "Key is missing, invalid or restricted",
 };
+
+const featureCollectionSchema = z.object({
+  type: z.literal("FeatureCollection"),
+  features: z.array(z.any()),
+}).passthrough();
 
 /**
  * Options that can be provided to get user data.
@@ -49,7 +55,8 @@ async function get(
   }
 
   const obj = await res.json();
-  return obj;
+  const parsed = featureCollectionSchema.parse(obj);
+  return parsed as FeatureCollection;
 }
 
 /**

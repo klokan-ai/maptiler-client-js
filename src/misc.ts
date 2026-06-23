@@ -29,12 +29,22 @@ function extractLineStrings(
     }
   }
 
+  // User defined type guards
+  function isFeatureCollection(item: any): item is FeatureCollection {
+    return typeof item === "object" && item !== null && item.type === "FeatureCollection" && Array.isArray(item.features);
+  }
+
+  function isFeature(item: any): item is Feature {
+    return typeof item === "object" && item !== null && item.type === "Feature";
+  }
+
   function extractFromFeatureCollection(collection: FeatureCollection) {
-    for (const feature of collection.features) {
-      if (feature.type === "Feature") {
-        extractFromFeature(feature);
-      } else if (feature.type === "FeatureCollection") {
-        extractFromFeatureCollection(feature as unknown as FeatureCollection); // had to add unknown
+    for (const item of collection.features) {
+      // In some cases, people put FeatureCollection inside a FeatureCollection's features array.
+      if (isFeature(item)) {
+        extractFromFeature(item);
+      } else if (isFeatureCollection(item)) {
+        extractFromFeatureCollection(item);
       }
     }
   }

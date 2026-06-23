@@ -458,7 +458,10 @@ async function byId(
   id: string,
   options: ByIdGeocodingOptions = {},
 ): Promise<GeocodingSearchResult> {
-  const endpoint = new URL(`geocoding/${id}.json`, defaults.maptilerApiURL);
+  const endpoint = new URL(
+    `geocoding/${encodeURIComponent(id)}.json`,
+    defaults.maptilerApiURL,
+  );
 
   addBaseGeocodingOptions(endpoint.searchParams, options);
   addLanguageGeocodingOptions(endpoint.searchParams, options);

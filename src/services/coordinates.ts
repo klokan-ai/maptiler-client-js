@@ -121,7 +121,7 @@ async function search(
   }
 
   const endpoint = new URL(
-    `coordinates/search/${query}.json`,
+    `coordinates/search/${encodeURIComponent(query)}.json`,
     defaults.maptilerApiURL,
   );
   endpoint.searchParams.set("key", options.apiKey ?? config.apiKey);
@@ -214,7 +214,7 @@ async function transform(
     .join(";");
 
   const endpoint = new URL(
-    `coordinates/transform/${coordinatesStr}.json`,
+    `coordinates/transform/${encodeURIComponent(coordinatesStr)}.json`,
     defaults.maptilerApiURL,
   );
   endpoint.searchParams.set("key", options.apiKey ?? config.apiKey);

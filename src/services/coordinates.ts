@@ -1,4 +1,5 @@
 import { BBox, Position } from "geojson";
+import { z } from "zod";
 import { callFetch } from "../callFetch";
 import { config } from "../config";
 import { defaults } from "../defaults";
@@ -32,7 +33,7 @@ export type CoordinatesSearchOptions = {
 
 export type CoordinateId = {
   authority: string;
-  code: BigInteger;
+  code: number;
 };
 
 export type CoordinateExport = {
@@ -105,6 +106,52 @@ export type CoordinateSearchResult = {
   total: number;
 };
 
+const CoordinateIdSchema = z.object({
+  authority: z.string(),
+  code: z.number()
+});
+
+const CoordinateExportSchema = z.object({
+  proj4: z.string(),
+  wkt: z.string()
+});
+
+const CoordinateTransformationSchema = z.object({
+  id: CoordinateIdSchema,
+  name: z.string(),
+  reversible: z.boolean(),
+  usable: z.boolean(),
+  deprecated: z.boolean(),
+  grids: z.array(z.object({ path: z.string() })),
+  accuracy: z.number().optional(),
+  area: z.string().optional(),
+  bbox: z.array(z.number()).min(4).max(6).optional(),
+  target_crs: CoordinateIdSchema.optional(),
+  unit: z.string().optional()
+});
+
+const CoordinateSearchSchema = z.object({
+  id: CoordinateIdSchema,
+  name: z.string(),
+  kind: z.string(),
+  deprecated: z.boolean(),
+  transformations: z.array(z.union([CoordinateTransformationSchema, z.number()])).optional(),
+  accuracy: z.number().optional(),
+  unit: z.string().optional(),
+  area: z.string().optional(),
+  bbox: z.array(z.number()).min(4).max(6).optional(),
+  default_transformation: z.object({
+    authority: z.string(),
+    code: z.number()
+  }).optional(),
+  exports: CoordinateExportSchema.optional()
+});
+
+const CoordinateSearchResultSchema = z.object({
+  results: z.array(CoordinateSearchSchema),
+  total: z.number()
+});
+
 /**
  * Search information about coordinate systems using MapTiler API.
  * Learn more on the MapTiler API reference page: https://docs.maptiler.com/cloud/api/coordinates/#search-coordinate-systems
@@ -152,7 +199,7 @@ async function search(
   }
 
   const obj = await res.json();
-  return obj as CoordinateSearchResult;
+  return CoordinateSearchResultSchema.parse(obj) as CoordinateSearchResult;
 }
 
 export type XYZ = {
@@ -172,6 +219,15 @@ export type CoordinateTransformResult = {
    */
   transformer_selection_strategy: string;
 };
+
+const CoordinateTransformResultSchema = z.object({
+  results: z.array(z.object({
+    x: z.number().optional(),
+    y: z.number().optional(),
+    z: z.number().optional()
+  })),
+  transformer_selection_strategy: z.string()
+});
 
 /**
  * Options that can be provided when transforming a coordinate from one CRS to another.
@@ -248,7 +304,7 @@ async function transform(
   }
 
   const obj = await res.json();
-  return obj as CoordinateTransformResult;
+  return CoordinateTransformResultSchema.parse(obj) as CoordinateTransformResult;
 }
 
 /**

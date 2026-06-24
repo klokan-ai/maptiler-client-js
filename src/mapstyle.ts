@@ -1175,9 +1175,9 @@ export type MapStyleType = BaseMapStyleType & {
 };
 
 // cast to a mutable array for the runtime logic
-export const mapStylePresetList: MapStylePreset[] = [
-  ...MAP_STYLE_CONFIG,
-] as unknown as MapStylePreset[];
+export const mapStylePresetList: MapStylePreset[] = MAP_STYLE_CONFIG.map(
+  (style) => style as MapStylePreset
+);
 
 // predecate to map the namespaced styles to the default reference style map
 function applyVersionToDefaultReferenceStyle(
